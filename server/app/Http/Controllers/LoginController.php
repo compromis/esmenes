@@ -1,26 +1,26 @@
 <?php
 
 namespace App\Http\Controllers;
-use MiladRahimi\Jwt\Generator;
-use MiladRahimi\Jwt\Parser;
-use MiladRahimi\Jwt\Cryptography\Algorithms\Hmac\HS256;
+
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use MiladRahimi\Jwt\Cryptography\Algorithms\Hmac\HS256;
+use MiladRahimi\Jwt\Cryptography\Keys\HmacKey;
+use MiladRahimi\Jwt\Parser;
 
 class LoginController extends Controller
 {
     public function login(Request $request)
     {
         $token = $request->input('token');
-        $key = config('esmenes.jwt_secret');
+        $key = new HmacKey(config('esmenes.jwt_secret'));
         $signer = new HS256($key);
         $parser = new Parser($signer);
         $claims = $parser->parse($token);
 
         // Is user already registered in the app?
         $user = User::where('DNI', $claims['DNI'])->first();
-        $token = ($user) ? $user->tokens()->first()->plainTextToken : null;
 
         // If it exists, update user data
         if ($user) {
@@ -37,10 +37,8 @@ class LoginController extends Controller
             ]);
         }
 
-        // Create token if none exists
-        if (!$token) {
-            $token = $user->createToken('Esmenes')->plainTextToken;
-        }
+        // Sanctum only stores token hashes, so existing tokens can't be reused: issue a new one
+        $token = $user->createToken('Esmenes')->plainTextToken;
 
         return redirect(config('esmenes.frontend_url') . '/login?token=' . $token);
     }

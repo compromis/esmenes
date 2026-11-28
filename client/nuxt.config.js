@@ -76,7 +76,19 @@ export default {
   content: {},
 
   // Build Configuration: https://go.nuxtjs.dev/config-build
-  build: {},
+  build: {
+    loaders: {
+      scss: {
+        sassOptions: {
+          // Don't prepend a BOM to the compiled CSS: once inlined in a <style>
+          // tag it becomes part of the first selector (Bootstrap's :root).
+          charset: false,
+          // Silence deprecation warnings coming from Bootstrap and blobby.
+          quietDeps: true,
+        },
+      },
+    },
+  },
 
   fontawesome: {
     proIcons: {

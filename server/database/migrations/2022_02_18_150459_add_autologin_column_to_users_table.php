@@ -26,7 +26,7 @@ class AddAutologinColumnToUsersTable extends Migration
     public function down()
     {
         Schema::table('users', function (Blueprint $table) {
-            $this->dropColumn('autologin');
+            $table->dropColumn('autologin');
         });
     }
 }
